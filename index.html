@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevCraft — Kodo menas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:        #060810;
+      --surface:   rgba(255,255,255,0.04);
+      --border:    rgba(255,255,255,0.08);
+      --accent:    #6c63ff;
+      --accent2:   #00d9ff;
+      --accent3:   #ff6b6b;
+      --text:      #e8eaf6;
+      --muted:     #7b82a0;
+      --code-bg:   rgba(108,99,255,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── CANVAS ──────────────────────────────── */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── NAV ─────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 4rem;
+      background: rgba(6,8,16,0.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Fira Code', monospace;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--accent2);
+      letter-spacing: -0.5px;
+    }
+    .logo span { color: var(--accent); }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2.5rem;
+    }
+    nav ul a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 500;
+      transition: color .25s;
+      position: relative;
+    }
+    nav ul a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 2px;
+      background: var(--accent);
+      transition: width .3s;
+      border-radius: 2px;
+    }
+    nav ul a:hover { color: var(--text); }
+    nav ul a:hover::after { width: 100%; }
+
+    .nav-cta {
+      background: var(--accent);
+      color: #fff !important;
+      padding: .5rem 1.4rem;
+      border-radius: 6px;
+      transition: background .25s, transform .2s !important;
+    }
+    .nav-cta::after { display: none !important; }
+    .nav-cta:hover { background: #5850e0 !important; transform: translateY(-1px); }
+
+    /* ── HERO ────────────────────────────────── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 2rem 4rem;
+    }
+
+    .hero-inner { max-width: 900px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: var(--code-bg);
+      border: 1px solid rgba(108,99,255,.35);
+      border-radius: 50px;
+      padding: .4rem 1.1rem;
+      font-family: 'Fira Code', monospace;
+      font-size: .8rem;
+      color: var(--accent);
+      margin-bottom: 2rem;
+      animation: fadeDown .7s ease both;
+    }
+    .badge-dot {
+      width: 7px; height: 7px;
+      background: #4cff91;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #4cff91;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100%{ box-shadow: 0 0 8px #4cff91; }
+      50%    { box-shadow: 0 0 18px #4cff91; }
+    }
+
+    h1 {
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      animation: fadeUp .8s .1s ease both;
+    }
+    h1 .gradient {
+      background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 50%, var(--accent3) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      margin: 1.8rem auto;
+      max-width: 600px;
+      font-size: 1.15rem;
+      color: var(--muted);
+      line-height: 1.7;
+      animation: fadeUp .8s .2s ease both;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeUp .8s .3s ease both;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .85rem 2rem;
+      border-radius: 8px;
+      font-size: .95rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      box-shadow: 0 0 30px rgba(108,99,255,.4);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 40px rgba(108,99,255,.6); }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { transform: translateY(-2px); background: rgba(255,255,255,.07); }
+
+    /* ── TERMINAL CARD ───────────────────────── */
+    .terminal-wrap {
+      position: relative;
+      z-index: 1;
+      padding: 0 2rem 5rem;
+      display: flex;
+      justify-content: center;
+      animation: fadeUp .9s .4s ease both;
+    }
+
+    .terminal {
+      width: 100%;
+      max-width: 760px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(108,99,255,.15);
+    }
+
+    .term-header {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      padding: .9rem 1.2rem;
+      background: rgba(255,255,255,.03);
+      border-bottom: 1px solid var(--border);
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .term-title { flex: 1; text-align: center; font-size: .8rem; color: var(--muted); font-family: 'Fira Code', monospace; }
+
+    .term-body {
+      padding: 1.4rem 1.6rem;
+      font-family: 'Fira Code', monospace;
+      font-size: .87rem;
+      line-height: 1.9;
+    }
+
+    .term-line { display: flex; gap: .7rem; }
+    .prompt { color: #4cff91; }
+    .cmd { color: var(--text); }
+    .out-comment { color: #5c6370; }
+    .out-val { color: var(--accent2); }
+    .out-str { color: #e5c07b; }
+    .out-num { color: var(--accent3); }
+    .out-fn { color: var(--accent); }
+    .cursor-blink {
+      display: inline-block;
+      width: 9px; height: 1.1em;
+      background: var(--accent2);
+      vertical-align: text-bottom;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* ── STATS ───────────────────────────────── */
+    .stats {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+      padding: 1rem 2rem 6rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem 2.5rem;
+      text-align: center;
+      min-width: 160px;
+      transition: border-color .3s, transform .3s;
+    }
+    .stat-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+    .stat-num {
+      font-size: 2.6rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { color: var(--muted); font-size: .85rem; margin-top: .3rem; }
+
+    /* ── SKILLS ──────────────────────────────── */
+    .section {
+      position: relative;
+      z-index: 1;
+      padding: 5rem 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-tag {
+      font-family: 'Fira Code', monospace;
+      font-size: .8rem;
+      color: var(--accent);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: .8rem;
+    }
+
+    h2 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 1rem;
+    }
+
+    .sub { color: var(--muted); font-size: 1rem; max-width: 500px; line-height: 1.6; margin-bottom: 3rem; }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .skill-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.6rem;
+      transition: border-color .3s, transform .3s, box-shadow .3s;
+      cursor: default;
+    }
+    .skill-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 40px rgba(108,99,255,.2);
+    }
+
+    .skill-icon {
+      font-size: 2rem;
+      margin-bottom: .8rem;
+    }
+    .skill-name { font-weight: 700; margin-bottom: .4rem; }
+    .skill-desc { font-size: .85rem; color: var(--muted); line-height: 1.5; margin-bottom: 1.1rem; }
+
+    .skill-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+    .skill-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      width: 0;
+      transition: width 1.2s cubic-bezier(.25,.46,.45,.94);
+    }
+
+    /* ── PROJECTS ────────────────────────────── */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: border-color .3s, transform .3s, box-shadow .3s;
+      cursor: default;
+      position: relative;
+      overflow: hidden;
+    }
+    .project-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform: scaleX(0);
+      transition: transform .4s;
+    }
+    .project-card:hover { border-color: rgba(108,99,255,.5); transform: translateY(-4px); box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+    .project-card:hover::before { transform: scaleX(1); }
+
+    .project-tag {
+      display: inline-block;
+      background: var(--code-bg);
+      border: 1px solid rgba(108,99,255,.3);
+      color: var(--accent);
+      font-size: .72rem;
+      font-family: 'Fira Code', monospace;
+      padding: .2rem .7rem;
+      border-radius: 4px;
+      margin-bottom: 1rem;
+    }
+    .project-title { font-size: 1.2rem; font-weight: 700; margin-bottom: .6rem; }
+    .project-desc { font-size: .9rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.4rem; }
+    .project-stack { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .stack-tag {
+      font-size: .75rem;
+      font-family: 'Fira Code', monospace;
+      color: var(--muted);
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      padding: .2rem .6rem;
+      border-radius: 4px;
+    }
+
+    /* ── FOOTER ──────────────────────────────── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 4rem 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: .85rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── ANIMATIONS ──────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="logo"><span>&lt;</span>DevCraft<span>/&gt;</span></div>
+  <ul>
+    <li><a href="#skills">Įgūdžiai</a></li>
+    <li><a href="#projects">Projektai</a></li>
+    <li><a href="#contact" class="nav-cta">Susisiekti</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Prieinamas naujiems projektams
+    </div>
+    <h1>
+      Kuriu kodą,<br/>
+      kuris <span class="gradient">keičia pasaulį</span>
+    </h1>
+    <p>
+      Full-stack kūrėjas, kuris rašo švarų, greitą ir elegantišką kodą.
+      Kiekviena eilutė — tai sprendimas, o ne atsitiktinumas.
+    </p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn btn-primary">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+        Peržiūrėti darbus
+      </a>
+      <a href="#contact" class="btn btn-ghost">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Rašyti laišką
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- TERMINAL -->
+<div class="terminal-wrap">
+  <div class="terminal">
+    <div class="term-header">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+      <div class="term-title">~/devcraft — zsh</div>
+    </div>
+    <div class="term-body" id="term-body">
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat-card reveal">
+    <div class="stat-num" data-target="127">0</div>
+    <div class="stat-label">Užbaigtų projektų</div>
+  </div>
+  <div class="stat-card reveal">
+    <div class="stat-num" data-target="8">0</div>
+    <div class="stat-label">Metų patirties</div>
+  </div>
+  <div class="stat-card reveal">
+    <div class="stat-num" data-target="99">0</div>
+    <div class="stat-label">% klientų patenkintų</div>
+  </div>
+  <div class="stat-card reveal">
+    <div class="stat-num" data-target="2400000">0</div>
+    <div class="stat-label">Kodo eilučių</div>
+  </div>
+</div>
+
+<!-- SKILLS -->
+<section class="section" id="skills">
+  <div class="section-tag">// Kompetencijos</div>
+  <h2 class="reveal">Technologijos, kurias<br/>valdau kaip įrankius</h2>
+  <p class="sub reveal">Nuolat mokantis kūrėjas. Geras kodas niekada nesustoja tobulėti.</p>
+
+  <div class="skills-grid">
+    <div class="skill-card reveal">
+      <div class="skill-icon">⚡</div>
+      <div class="skill-name">JavaScript / TypeScript</div>
+      <div class="skill-desc">ES2024+, async/await, pilnas tipų sistema. Kodas, kuris veikia net ir nakties 3 val.</div>
+      <div class="skill-bar"><div class="skill-fill" data-width="97"></div></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">⚛️</div>
+      <div class="skill-name">React / Next.js</div>
+      <div class="skill-desc">SSR, RSC, optimizuotos animacijos ir state management su Zustand/Redux.</div>
+      <div class="skill-bar"><div class="skill-fill" data-width="94"></div></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🦀</div>
+      <div class="skill-name">Rust / WebAssembly</div>
+      <div class="skill-desc">Didelio našumo moduliai, kurie veikia tiesiogiai naršyklėje. Zero-cost abstractions.</div>
+      <div class="skill-bar"><div class="skill-fill" data-width="78"></div></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🐍</div>
+      <div class="skill-name">Python / AI/ML</div>
+      <div class="skill-desc">FastAPI, PyTorch, LangChain. Nuo duomenų apdorojimo iki neuroninių tinklų.</div>
+      <div class="skill-bar"><div class="skill-fill" data-width="88"></div></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🐳</div>
+      <div class="skill-name">DevOps / Cloud</div>
+      <div class="skill-desc">Docker, Kubernetes, AWS/GCP. CI/CD pipeline'ai, kurie deploy'ina greitai ir patikimai.</div>
+      <div class="skill-bar"><div class="skill-fill" data-width="85"></div></div>
+    </div>
+    <div class="skill-card reveal">
+      <div class="skill-icon">🗄️</div>
+      <div class="skill-name">Duomenų bazės</div>
+      <div class="skill-desc">PostgreSQL, Redis, MongoDB, Prisma ORM. Optimizuotos užklausos, teisingas indeksavimas.</div>
+      <div class="skill-bar"><div class="skill-fill" data-width="91"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="section" id="projects">
+  <div class="section-tag">// Projektai</div>
+  <h2 class="reveal">Kodas, kuriuo <span style="background:linear-gradient(135deg,var(--accent2),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">didžiuojuosi</span></h2>
+  <p class="sub reveal">Kiekvienas projektas — tai problema ir sprendimas. Čia matosi mano mąstymas.</p>
+
+  <div class="projects-grid">
+    <div class="project-card reveal">
+      <div class="project-tag">// Web App</div>
+      <div class="project-title">NeuralDash</div>
+      <div class="project-desc">Realaus laiko AI analizės dashboard'as su WebSocket duomenų srautais ir interaktyviomis vizualizacijomis.</div>
+      <div class="project-stack">
+        <span class="stack-tag">Next.js</span>
+        <span class="stack-tag">Python</span>
+        <span class="stack-tag">WebSocket</span>
+        <span class="stack-tag">D3.js</span>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-tag">// CLI Tool</div>
+      <div class="project-title">swiftdeploy</div>
+      <div class="project-desc">Rust pagrindu sukurta CLI programa, kuri deploy'ina projektus į bet kurį cloud tiekėją viena komanda.</div>
+      <div class="project-stack">
+        <span class="stack-tag">Rust</span>
+        <span class="stack-tag">Docker</span>
+        <span class="stack-tag">AWS SDK</span>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-tag">// Open Source</div>
+      <div class="project-title">reactflow-ai</div>
+      <div class="project-desc">React komponentų biblioteka vizualiam AI workflow kūrimui. 3.2k žvaigždučių GitHub'e.</div>
+      <div class="project-stack">
+        <span class="stack-tag">TypeScript</span>
+        <span class="stack-tag">React</span>
+        <span class="stack-tag">Canvas API</span>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-tag">// API</div>
+      <div class="project-title">EdgeCache</div>
+      <div class="project-desc">Paskirstyta caching sistema su auto-invalidation ir 99.99% uptime. Aptarnauja 10M+ užklausų/dieną.</div>
+      <div class="project-stack">
+        <span class="stack-tag">Go</span>
+        <span class="stack-tag">Redis</span>
+        <span class="stack-tag">Kubernetes</span>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-tag">// Mobile</div>
+      <div class="project-title">CodePocket</div>
+      <div class="project-desc">Programuotojo asistento app'as su AI kodo peržiūra, snippet'ų biblioteka ir offline režimu.</div>
+      <div class="project-stack">
+        <span class="stack-tag">React Native</span>
+        <span class="stack-tag">Expo</span>
+        <span class="stack-tag">SQLite</span>
+      </div>
+    </div>
+    <div class="project-card reveal">
+      <div class="project-tag">// DevTool</div>
+      <div class="project-title">dbviz</div>
+      <div class="project-desc">Vizualus duomenų bazių schema braižytuvas su auto-generate migracijomis ir diff funkcionalumu.</div>
+      <div class="project-stack">
+        <span class="stack-tag">Svelte</span>
+        <span class="stack-tag">PostgreSQL</span>
+        <span class="stack-tag">Wasm</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div style="font-family:'Fira Code',monospace;font-size:.8rem;color:var(--accent);margin-bottom:1rem;">console.log("Susisiekime");</div>
+  <h2 style="font-size:2rem;margin-bottom:.5rem;">Turite idėją?</h2>
+  <p style="color:var(--muted);margin-bottom:1.5rem;">Rašykite — paversiu ją realybe.</p>
+  <a href="mailto:labas@devcraft.lt" class="btn btn-primary" style="display:inline-flex;">
+    📨 labas@devcraft.lt
+  </a>
+  <div style="margin-top:3rem;color:var(--muted);">
+    Sukurta su ❤️ ir daugybe <code style="color:var(--accent);background:var(--code-bg);padding:.1rem .4rem;border-radius:4px;">console.log()</code> iškvietimų.
+  </div>
+</footer>
+
+<script>
+// ── PARTICLES ─────────────────────────────────────────────
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [], mouse = { x: -9999, y: -9999 };
+const PARTICLE_COUNT = 110;
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+class Particle {
+  constructor() { this.reset(true); }
+  reset(init = false) {
+    this.x  = Math.random() * W;
+    this.y  = init ? Math.random() * H : H + 10;
+    this.r  = Math.random() * 1.8 + .4;
+    this.vx = (Math.random() - .5) * .35;
+    this.vy = -(Math.random() * .5 + .2);
+    this.alpha = Math.random() * .7 + .15;
+    this.color = Math.random() < .5 ? `108,99,255` : `0,217,255`;
+  }
+  update() {
+    const dx = this.x - mouse.x;
+    const dy = this.y - mouse.y;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist < 100) {
+      this.vx += dx / dist * .04;
+      this.vy += dy / dist * .04;
+    }
+    this.x += this.vx;
+    this.y += this.vy;
+    this.vx *= .99;
+    this.vy *= .99;
+    if (this.y < -10) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(${this.color},${this.alpha})`;
+    ctx.fill();
+  }
+}
+
+for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+
+// connections
+function drawConnections() {
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i+1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const d  = Math.sqrt(dx*dx + dy*dy);
+      if (d < 120) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(108,99,255,${(1 - d/120) * .18})`;
+        ctx.lineWidth   = .8;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+(function loop() {
+  ctx.clearRect(0, 0, W, H);
+  drawConnections();
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(loop);
+})();
+
+// ── TERMINAL TYPER ────────────────────────────────────────
+const lines = [
+  { type: 'cmd',  text: 'node --version',                         delay: 300  },
+  { type: 'out',  html: '<span class="out-val">v22.4.0</span>',  delay: 180  },
+  { type: 'cmd',  text: 'git log --oneline -3',                   delay: 400  },
+  { type: 'out',  html: '<span class="out-str">a3f1c9e</span> <span class="out-comment">feat: add AI-powered autocomplete</span>',   delay: 60   },
+  { type: 'out',  html: '<span class="out-str">7d2b045</span> <span class="out-comment">fix: resolve race condition in cache</span>', delay: 60   },
+  { type: 'out',  html: '<span class="out-str">1e9fa32</span> <span class="out-comment">perf: reduce bundle size by 40%</span>',       delay: 60   },
+  { type: 'cmd',  text: 'npm run build',                          delay: 500  },
+  { type: 'out',  html: '<span class="out-fn">✓</span> Compiled in <span class="out-num">1.24s</span> &mdash; <span class="out-val">0 errors</span>, <span class="out-val">0 warnings</span>', delay: 900 },
+  { type: 'blank', delay: 200 },
+];
+
+const tb = document.getElementById('term-body');
+let lineIdx = 0, charIdx = 0;
+
+function addLine(html) {
+  const div = document.createElement('div');
+  div.className = 'term-line';
+  div.innerHTML = html;
+  tb.appendChild(div);
+}
+
+function typeLine() {
+  if (lineIdx >= lines.length) {
+    addLine('<span class="prompt">❯</span> <span class="cursor-blink"></span>');
+    return;
+  }
+  const l = lines[lineIdx];
+  if (l.type === 'blank') {
+    tb.appendChild(document.createElement('div'));
+    lineIdx++;
+    setTimeout(typeLine, l.delay);
+    return;
+  }
+  if (l.type === 'out') {
+    addLine(`<span style="padding-left:1.2rem;">${l.html}</span>`);
+    lineIdx++; charIdx = 0;
+    setTimeout(typeLine, l.delay);
+    return;
+  }
+  // cmd: type character by character
+  if (charIdx === 0) {
+    const div = document.createElement('div');
+    div.className = 'term-line';
+    div.id = 'active-line';
+    div.innerHTML = `<span class="prompt">❯</span> <span class="cmd" id="active-text"></span><span class="cursor-blink"></span>`;
+    tb.appendChild(div);
+  }
+  const textEl = document.getElementById('active-text');
+  if (charIdx < l.text.length) {
+    textEl.textContent += l.text[charIdx];
+    charIdx++;
+    setTimeout(typeLine, 45 + Math.random()*35);
+  } else {
+    document.getElementById('active-line').removeAttribute('id');
+    textEl.nextSibling.remove(); // remove blink cursor
+    lineIdx++; charIdx = 0;
+    setTimeout(typeLine, l.delay);
+  }
+}
+setTimeout(typeLine, 900);
+
+// ── SCROLL REVEAL ─────────────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      // animate skill bars
+      e.target.querySelectorAll('.skill-fill').forEach(bar => {
+        bar.style.width = bar.dataset.width + '%';
+      });
+      // animate stat numbers
+      const num = e.target.querySelector('.stat-num[data-target]');
+      if (num) {
+        const target = +num.dataset.target;
+        const start  = Date.now();
+        const dur    = 1600;
+        (function tick() {
+          const t = Math.min((Date.now()-start)/dur, 1);
+          const ease = 1 - Math.pow(1-t, 3);
+          const val  = Math.round(ease * target);
+          num.textContent = val >= 1000000
+            ? (val/1000000).toFixed(1) + 'M+'
+            : val >= 1000 ? (val/1000).toFixed(0) + 'k+'
+            : val + (target === 99 ? '%' : '');
+          if (t < 1) requestAnimationFrame(tick);
+        })();
+      }
+    }
+  });
+}, { threshold: .15 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
